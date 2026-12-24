@@ -35,4 +35,4 @@ The run completed **22 actual Mozaik loops**, with peak concurrent inference **2
 
 **This is a scripted mock demonstration.** The injected fault is deliberate; no live hallucination, live semantic review or provider performance was measured. No introductions were sent.
 
-For separate live evidence, see the [four-run results](../../README.md#recorded-live-results): one accepted proposal and nine stopped challenge attempts. Those runs predate M3; this regenerated mock demonstration does not establish live recovery. The three pilots now specify Month 1–3 milestones and requested data. Critic outputs contain one compact verdict per claim.
+For separate live evidence, see the [first four runs](../../README.md#lessons-from-live-runs): one accepted proposal and nine stopped challenge attempts. Those runs predate M3; this regenerated mock demonstration does not establish live recovery. The three pilots now specify Month 1–3 milestones and requested data. Critic outputs contain one compact verdict per claim.
