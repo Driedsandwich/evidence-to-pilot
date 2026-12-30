@@ -5,6 +5,7 @@ import {
   type InferenceRunner,
 } from "@mozaik-ai/core";
 import { type Candidate, Dataset, fieldText } from "./data.js";
+import { DemoDataset } from "./demo-data.js";
 import {
   claimPaths,
   type CompanyFinding,
@@ -32,10 +33,21 @@ export type Job = {
   revision: number;
   injectUnsupported: boolean;
 };
-const rationales: Record<string, string> = {
-  ics: "Transfer hypothesis: use the cited ICS anomaly-detection work to design traffic features and unsupervised baselines for a company with no labelled attacks. Test whether periodicity and changes in communication patterns distinguish operational changes from nuisance alerts on the company's Modbus traffic. BACnet transfer remains a separate research question. The work-side link supports participation only; confirm the researcher's contribution, interest and resources.",
-  emc: "Transfer hypothesis: adapt the cited PCB layout work into a Gerber/netlist review that connects geometric risk flags to measured emission hotspots. A checklist tied to specific traces and return paths could make layout corrections testable before the company's next external EMC visit. This is a proposed transfer, not proof of fewer failed tests. Confirm the researcher's contribution and rights to any existing implementation.",
-  berry: "Transfer hypothesis: apply the cited packaging-permeability work to the balance between raspberry respiration and gas exchange through the film. Comparing oxygen/carbon-dioxide transmission, measured headspace and spoilage could explain why the current pack fails before the buyer's target. Mixed-berry evidence motivates a raspberry-only experiment; it does not establish 14-day shelf life or the researcher's current laboratory capacity.",
+// The small offline fixtures omit the organizer companies' histories and constraints.
+const rationales: Record<string, (demo: boolean) => string> = {
+  ics: (demo) =>
+    "Transfer hypothesis: use the cited ICS anomaly-detection work to design traffic features and unsupervised baselines " +
+    (demo ? "that do not require labelled attacks." : "for a company with no labelled attacks.") +
+    " Test whether periodicity and changes in communication patterns distinguish operational changes from nuisance alerts on the company's Modbus traffic. BACnet transfer remains a separate research question. The work-side link supports participation only; confirm the researcher's contribution, interest and resources.",
+  emc: (demo) =>
+    "Transfer hypothesis: adapt the cited PCB layout work into a Gerber/netlist review that connects geometric risk flags to measured emission hotspots. A checklist tied to specific traces and return paths could make layout corrections testable before " +
+    (demo ? "any external EMC testing." : "the company's next external EMC visit.") +
+    " This is a proposed transfer, not proof of fewer failed tests. Confirm the researcher's contribution and rights to any existing implementation.",
+  berry: (demo) =>
+    "Transfer hypothesis: apply the cited packaging-permeability work to the balance between raspberry respiration and gas exchange through the film. Comparing oxygen/carbon-dioxide transmission, measured headspace and spoilage could " +
+    (demo ? "test which film best limits mold. The cited work" :
+      "explain why the current pack fails before the buyer's target. Mixed-berry evidence") +
+    " motivates a raspberry-only experiment; it does not establish 14-day shelf life or the researcher's current laboratory capacity.",
 };
 const plans: Record<string, Plan> = {
   ics: {
@@ -190,7 +202,7 @@ export function mockAnswer(db: Dataset, job: Job): unknown {
       researcherId: match ? r.researcherId : null,
       evidenceId: match ? r.evidenceId : null,
       rationale: match
-        ? rationales[category!]
+        ? rationales[category!](db instanceof DemoDataset)
         : "No good match established in this local shortlist. MOCK domain coverage is intentionally narrow; request curator review or a reformulated bilingual query. This does not assess anyone’s worth or establish that relevant expertise is absent.",
       facts: [...job.company!.citations, ...(match ? r.citations : [])],
       plan: match ? plans[category!] : null,

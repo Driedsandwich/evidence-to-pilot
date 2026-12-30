@@ -29,3 +29,18 @@ test("standalone demo runs without data, credentials or provider access", () => 
   assert.equal(sources.records.length, 14);
   assert.ok(sources.records.some((r: { id: string }) => r.id === "DEMO-WORK-1"));
 });
+
+test("accepted demo rationales do not assume company history or study details absent from the records", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "evidence-demo-claims-"));
+  execFileSync(process.execPath, [resolve("dist/src/demo.js")], { cwd });
+  const directory = join(cwd, "out", readdirSync(join(cwd, "out"))[0]);
+  const unsupported = /company with no labelled attacks|company's next external EMC visit|current pack fails before the buyer's target|mixed-berry evidence/gi;
+  const claims = ["C901-CH1", "C902-CH1", "C903-CH1"].flatMap((id) => {
+    const result = JSON.parse(readFileSync(join(directory, id + ".json"), "utf8"));
+    assert.equal(result.status, "accepted");
+    const rationale: string = result.proposal.rationale;
+    assert.ok(readFileSync(join(directory, id + ".md"), "utf8").includes(rationale));
+    return rationale.match(unsupported) ?? [];
+  });
+  assert.deepEqual(claims, []);
+});

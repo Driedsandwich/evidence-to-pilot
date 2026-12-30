@@ -991,3 +991,23 @@ test("rationale recovery is bounded and cannot override a continued semantic rej
     if (!keepRejecting) assert.match(result.results[0].proposal!.rationale, /Transfer, resources and participation remain unconfirmed/);
   }
 });
+
+test("blank decision criteria go back to the writer before review", async () => {
+  const db = fixture();
+  const run = await runWorkflow(db, {
+    mode: "mock", challengeIds: ["C902-CH1"], policy: defaultPolicy,
+    outDir: mkdtempSync(join(tmpdir(), "einstein-blank-")),
+    mockRespond: async (job) => {
+      const answer = structuredClone(mockAnswer(db, job)) as any;
+      if (job.role === "Matchmaker / Proposal Writer" && !job.feedback)
+        answer.plan.metrics = " \n ";
+      return jsonOutput(answer);
+    },
+  });
+  const result = run.results[0];
+  assert.equal(result.status, "accepted");
+  assert.match(result.proposal!.plan!.metrics, /\S/);
+  const trace = rows(join(run.directory, "trace.jsonl"));
+  assert.equal(trace.filter((r) => r.type === "draft").length, 1);
+  assert.ok(trace.some((r) => r.type === "send_back" && r.agent === "Matchmaker / Proposal Writer"));
+});

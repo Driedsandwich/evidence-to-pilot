@@ -3,12 +3,13 @@ import { Dataset, type RecordData } from "./data.js";
 export const demoChallengeIds = ["C901-CH1", "C902-CH1", "C903-CH1", "C999-CH1"];
 
 // Tiny authored examples, not excerpts or copies of the organizer dataset.
-export function demoDataset(): Dataset {
-  class DemoDataset extends Dataset {
-    override url(id: string): string {
-      return this.sources.has(id) ? "sources.json" : "";
-    }
+export class DemoDataset extends Dataset {
+  override url(id: string): string {
+    return this.sources.has(id) ? "sources.json" : "";
   }
+}
+
+export function demoDataset(): Dataset {
   const db = new DemoDataset();
   db.manifest = { fixture: true, origin: "Authored offline demo; not organizer data", source: "sources.json" };
   function add(kind: string, record: RecordData, researcherIds: string[] = []): void {

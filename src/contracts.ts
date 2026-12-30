@@ -30,18 +30,19 @@ export const researchSchema = z
     citations: z.array(citationSchema).max(6),
   })
   .strict();
+const prose = text.refine((s) => /\S/.test(s), "Proposal text must not be blank");
 export const planSchema = z
   .object({
-    question: text,
-    experiment: text,
-    metrics: text,
-    companyAsk: text,
-    researcherAsk: text,
-    dataRequired: text,
-    milestones: text,
-    risks: text,
-    meeting: text,
-    terms: text,
+    question: prose,
+    experiment: prose,
+    metrics: prose,
+    companyAsk: prose,
+    researcherAsk: prose,
+    dataRequired: prose,
+    milestones: prose,
+    risks: prose,
+    meeting: prose,
+    terms: prose,
   })
   .strict();
 export const proposalSchema = z
@@ -49,7 +50,7 @@ export const proposalSchema = z
     researcherId: recordId.nullable(),
     evidenceId: recordId.nullable(),
     proseKind: z.literal("proposal").describe("Labels rationale and every plan field as proposed reasoning/actions, never established facts. Factual premises still require quotes in facts."),
-    rationale: text,
+    rationale: prose,
     facts: z.array(citationSchema).max(12),
     plan: planSchema.nullable(),
   })
