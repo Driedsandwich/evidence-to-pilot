@@ -106,3 +106,12 @@ test("mechanical citation rejection survives compact critic contract", () => {
   assert.equal(review.verdicts.find((v) => v.path === `facts.${proposal.facts.length - 1}`)?.status, "unsupported");
   assert.deepEqual(checkReview(proposal, review), []);
 });
+
+test("rationale and every plan field require visible text without rewriting excerpts", () => {
+  const { proposal } = fixture();
+  for (const field of Object.keys(proposal.plan!))
+    assert.equal(proposalSchema.safeParse({ ...proposal, plan: { ...proposal.plan, [field]: " " } }).success, false, field);
+  assert.equal(proposalSchema.safeParse({ ...proposal, rationale: "\n" }).success, false);
+  const padded = { ...proposal, rationale: "  " + proposal.rationale + "\n" };
+  assert.deepEqual(proposalSchema.parse(padded), padded);
+});
